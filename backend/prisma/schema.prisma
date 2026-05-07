@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Incident {
+  id                String    @id @default(uuid())
+  title             String
+  summary           String    @default("")
+  location          String
+  lat               Float
+  lng               Float
+  eventType         String    @default("unknown")
+  confidenceScore   Int       @default(0)
+  reportCount       Int       @default(1)
+  gdeltCorroborated Boolean   @default(false)
+  firstReportedAt   DateTime  @default(now())
+  lastUpdatedAt     DateTime  @updatedAt
+  isBreaking        Boolean   @default(false)
+  sources           Source[]
+  createdAt         DateTime  @default(now())
+
+  @@index([firstReportedAt])
+  @@index([confidenceScore])
+  @@index([eventType])
+}
+
+model Source {
+  id          String   @id @default(uuid())
+  outlet      String
+  tier        Int
+  tierWeight  Int
+  url         String
+  title       String
+  publishedAt DateTime
+  incidentId  String
+  incident    Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@index([incidentId])
+}
